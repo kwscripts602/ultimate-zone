@@ -676,6 +676,7 @@ const v=await D.get(r);if(v.exists())return v.val()===uid;
 try{await D.set(r,uid);return true}catch(e){if((await D.get(r)).exists())return false;throw e}};
 const limite=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('demorou demais')),12000))]);
 const meu=n=>{try{return localStorage.getItem('uz_nick_ok')===n.toLowerCase()}catch(e){return false}};
+const confereDono=async()=>{window.DONO=false;try{if(nick().toLowerCase()==='kwzica'&&meu('kwzica'))window.DONO=await reserva('kwzica')}catch(e){}};
 ok.onclick=async()=>{const n=nick();if(!n){aviso.textContent='Digite um nome.';return}if(/^(bot ?\d*|voc[eê])$/i.test(n)){aviso.textContent='Esse nome é reservado. Escolha outro.';return}
 ok.disabled=true;aviso.textContent='Conferindo o nome...';
 try{if(!await limite(reserva(n))){aviso.textContent='Esse nome já existe. Escolha outro.';return}}
@@ -683,20 +684,17 @@ catch(e){aviso.textContent='Não deu pra conferir o nome: '+(e.code||e.message);
 finally{ok.disabled=false}
 try{localStorage.setItem('uz_nick_ok',n.toLowerCase())}catch(e){}
 nome=n;$('nick').value=n;try{localStorage.setItem('uz_nick',n);const d=JSON.parse(localStorage.getItem('uz_save'));if(d){d.nick=n;localStorage.setItem('uz_save',JSON.stringify(d))}}catch(e){}
-rotulo();mostrar(false);if(depois){const f=depois;depois=null;f()}};
+rotulo();confereDono();mostrar(false);if(depois){const f=depois;depois=null;f()}};
 // sem perfil, o Online pede o nome primeiro
+confereDono();
 const on_=[...home.querySelectorAll('button')].find(b=>b.textContent==='Online'),ir=on_.onclick;
 on_.onclick=()=>{if(nome&&meu(nome))return ir();depois=ir;mostrar(true,nome?'Toque em Salvar perfil pra garantir seu nome.':'Crie seu perfil pra jogar online.')}}
 </script>
 <script>
-// ADMIN: só com o perfil Kwzica + código secreto; poderes valem no offline e no online
-{const h=t=>{let x=2166136261;for(let r=0;r<2000;r++)for(const c of t+(r%7))x=Math.imul(x^c.charCodeAt(0),16777619)>>>0;return x};
-const CHAVE=3733523788;let ok=false,god=false,inf_=false;try{ok=localStorage.getItem('uz_adm')==String(CHAVE)}catch(e){}
-const dono=()=>nick().toLowerCase()==='kwzica';const adm=()=>ok&&dono();
+// ADMIN: só pro dono do nick Kwzica (conferido no Firebase); poderes valem no offline e no online
+{let god=false,inf_=false;
+const adm=()=>!!window.DONO&&nick().toLowerCase()==='kwzica';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
-const cod=el('input');cod.placeholder='Código de admin';cod.maxLength=20;cod.style.cssText='width:200px;font:800 16px system-ui;text-align:center';
-const at=el('button','b','Ativar admin'),linha=el('div','row');linha.append(cod,at);$('nick').parentNode.after(linha);
-at.onclick=()=>{if(!dono()){at.textContent='Salve o perfil Kwzica antes';}else if(h(cod.value.trim().toUpperCase())===CHAVE){ok=true;cod.value='';try{localStorage.setItem('uz_adm',CHAVE)}catch(e){}at.textContent='👑 Admin ativado'}else at.textContent='Código errado'};
 const b1=el('button','b'),b2=el('button','b');$('pc').after(b1,b2);
 const txt=()=>{b1.textContent='👑 Imortal: '+(god?'SIM':'NÃO');b2.textContent='👑 Itens infinitos: '+(inf_?'SIM':'NÃO')};txt();
 b1.onclick=()=>{god=!god;txt()};b2.onclick=()=>{inf_=!inf_;txt()};
@@ -706,7 +704,7 @@ mb.addEventListener('pointerdown',()=>{const v=adm()?'':'none';b1.style.display=
 </script>
 <script>
 // ADMIN: painel com todas as armas + botão X
-{const h=CH=>{try{return localStorage.getItem('uz_adm')}catch(e){return null}};
+{const h=()=>window.DONO;
 const vale=()=>!!h()&&nick().toLowerCase()==='kwzica';
 const btn=(t,css)=>{const e=document.createElement('button');e.textContent=t;e.style.cssText='font:800 16px system-ui;border:2px solid #fff;border-radius:6px;background:#ffcf3f;color:#14263b;padding:10px 16px;touch-action:none;'+css;e.addEventListener('pointerdown',ev=>ev.stopPropagation());return e};
 const abre=btn('👑 Painel','display:none;position:absolute;z-index:20;left:calc(50% + 26px);top:calc(6px + env(safe-area-inset-top,0px));padding:5px 10px;font-size:13px');
@@ -737,7 +735,7 @@ abre.onclick=()=>{if(!on||dead||P.hp<=0)return;if(!NET)on=false;fire=false;joy=l
 <script>
 // Martelo: faíscas piscando, sem recarga e só pra admin
 (function f(){RAIO.opacity=.35+Math.random()*.65;
-if(P&&P.inv){let ok=false;try{ok=!!localStorage.getItem('uz_adm')&&nick().toLowerCase()==='kwzica'}catch(e){}
+if(P&&P.inv){let ok=false;try{ok=!!window.DONO&&nick().toLowerCase()==='kwzica'}catch(e){}
 if(ok)P.am[5]=9999;
 else if(P.inv.includes(5)){P.inv=P.inv.filter(i=>i!==5);if(!P.inv.length)P.inv=[0];if(P.w===5)P.w=P.inv[0]}
 // arcos elétricos em volta da cabeça do Rumble
