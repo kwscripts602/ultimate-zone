@@ -5,6 +5,8 @@
 <title>Ultimate Zone</title>
 <meta name="claude:search" content="Jogo battle royale 3D contra bots, com câmera em primeira ou terceira pessoa. Você coleta armas e kits, foge da zona que encolhe e tenta ser o último vivo. Funciona com toque ou teclado e mouse.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<style id="carregando">html{background:#14263b}#w>*{visibility:hidden}#w::after{content:'Carregando...';position:absolute;left:0;right:0;top:45%;text-align:center;font:italic 900 28px system-ui;color:#ffcf3f}</style>
+<script>/* esconde o menu cru até o jogo terminar de montar */addEventListener('DOMContentLoaded',()=>{const c=document.getElementById('carregando');if(c)c.remove()});</script>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#8cc8ee;font-family:system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
 #w{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden}
@@ -78,7 +80,7 @@ let M=110; // meio tamanho do mapa
 const W=[['Desert',16,.36,70,.01,1,12,1.2],['M4A1',12,.12,100,.025,1,30,2],['M1014',9.143,.8,25,.09,7,6,2.2],['P90',9,.08,50,.035,1,30,2.6],['Sniper',42,1.25,150,0,1,5,2.5],['Rumble',55,.8,100,0,1,9999,.1],['Vórtice',30,2,80,0,1,9999,.1],['Infinito',30,2,80,0,1,9999,.1]]; // o Rumble (martelo) é só do admin
 const LW={1:1,2:2,5:3,6:0,7:4},KW=[6,1,2,5,7]; // tipo de item no chão <-> arma
 const MAXW=2; // armas que cabem no inventário
-const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});ren.setPixelRatio(Math.min(1,devicePixelRatio));$('w').prepend(ren.domElement);
+const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});ren.setPixelRatio(Math.min(1.5,devicePixelRatio));$('w').prepend(ren.domElement);
 const S=new T.Scene();S.background=new T.Color('#8cc8ee');S.fog=new T.Fog('#8cc8ee',50,130);
 const C=new T.PerspectiveCamera(70,1,.1,200);
 let rot=false,VW=1,LW0=0;
@@ -442,9 +444,9 @@ velhos.forEach(m=>m.parent.remove(m))}
 const txt=(i,v)=>{const e=$(i);if(e.textContent!==v)e.textContent=v};
 // números próprios para a decoração: não mexe no sorteio do mapa (online fica igual pra todos)
 let DS=1;const dr=()=>(DS=(DS*16807)%2147483647)/2147483647;
-{const n=256,d=new Uint8Array(n*n*4);DS=99;const cs=[[100,166,90],[106,172,92],[97,162,88],[111,175,91]];
+{const n=256,d=new Uint8Array(n*n*4);DS=99;const cs=[[102,168,90],[104,170,91],[101,167,90],[105,171,91]];
 const q=[];for(let i=0;i<256;i++)q.push(cs[(dr()*4)|0]);
-for(let y=0;y<n;y++)for(let x=0;x<n;x++){const c=q[(y>>4)*16+(x>>4)],v=dr()*16-8,t=dr()<.015?28:0;d.set([c[0]+v+t,c[1]+v+t,c[2]+v,255],(y*n+x)*4)}
+for(let y=0;y<n;y++)for(let x=0;x<n;x++){const c=q[(y>>4)*16+(x>>4)],v=dr()*5-2.5,t=0;d.set([c[0]+v+t,c[1]+v+t,c[2]+v,255],(y*n+x)*4)}
 const t=new T.DataTexture(d,n,n,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(9,9);t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;GR.material=new T.MeshLambertMaterial({map:t})}
 // céu em degradê e sol
 {const geo=new T.SphereGeometry(180,24,12),p=geo.attributes.position,c=new Float32Array(p.count*3),a=new T.Color('#cfe9f7'),b=new T.Color('#3d86d6');
@@ -770,7 +772,7 @@ zm.scale.set(zr,1,zr);zm.position.y=15;
 panel();
 hud(`<div></div><div style="text-align:right">Vivos ${E.length} &nbsp;Kills: ${P.k}<br>${inf?'Modo infinito':time<20?'Zona fecha em '+Math.ceil(20-time)+'s':H(P.x,P.z)>zr?'Volte para a zona!':'Zona fechando'}</div>`);
 if(inf)return;if(P.hp<=0){window.avisoMorte&&avisoMorte(P);if(!P.used)pause();else{E=E.filter(e=>e!==P);end(false)}}else if(E.length==1&&!RQ.length)end(true)}
-let last=0,fq=0,ft=0;function loop(t){const dt=Math.min(.033,(t-last)/1000);if(on&&t-last<500){fq++;ft+=t-last;if(ft>3000){const fps=fq*1000/ft,r=ren.getPixelRatio();if(fps<40&&r>.7)ren.setPixelRatio(Math.max(.7,r-.15));fq=ft=0}}last=t;if(on){update(dt);aim();ren.render(S,C)}requestAnimationFrame(loop)}requestAnimationFrame(loop);
+let last=0,fq=0,ft=0;function loop(t){const dt=Math.min(.033,(t-last)/1000);if(on&&t-last<500){fq++;ft+=t-last;if(ft>3000){const fps=fq*1000/ft,r=ren.getPixelRatio();if(fps<35&&r>1)ren.setPixelRatio(Math.max(1,r-.15));fq=ft=0}}last=t;if(on){update(dt);aim();ren.render(S,C)}requestAnimationFrame(loop)}requestAnimationFrame(loop);
 const turn=(x,y,k)=>{if(zoom)k*=.4;yaw-=x*k;pitch=Math.max(-.7,Math.min(.5,pitch-y*k))};
 const cv=ren.domElement;
 cv.onpointerdown=e=>{const p=pt(e);if(e.pointerType=='mouse'){if(document.pointerLockElement!==cv&&cv.requestPointerLock)cv.requestPointerLock();fire=true}
@@ -1328,7 +1330,7 @@ k.x=Math.round(Math.max(-cx,Math.min(tela.clientWidth-cx,ini.x+p.x-ini.p.x)));k.
 g.onpointerup=g.onpointercancel=()=>{ini=null;gravar()};tela.append(g)}}
 const abrir=()=>{tela.style.display='block';desenha()};
 const novo=(pai,css)=>{const b=document.createElement('button');b.className='b';b.type='button';b.textContent='⚙️ Controles';b.style.cssText=css||'';b.onclick=abrir;pai.append(b)};
-novo($('menu'),'position:absolute;left:12px;bottom:12px;z-index:5;padding:10px 14px;font-size:15px');novo($('pc').parentNode);
+novo($('menu'),'position:absolute;left:12px;bottom:12px;z-index:5;padding:5px 9px;font-size:11px;min-width:0;width:auto');novo($('pc').parentNode);
 $('w').append(tela);todos()}
 </script>
 <script>
@@ -1448,5 +1450,7 @@ a.visible=true;a.children.forEach((o,i)=>{if(i<2){o.position.y=.12+i*(2.6+Math.s
 for(const t of achados){const partes=t.nodeValue.split('☑️'),f=document.createDocumentFragment();partes.forEach((p,i)=>{if(i){const im=SELO.cloneNode();im.alt='verificado';im.style.cssText='width:1.7em;height:1.7em;vertical-align:middle;margin:-.35em 0;pointer-events:none';f.append(im)}f.append(p)});t.replaceWith(f)}};
 new MutationObserver(l=>{for(const m of l){if(m.type==='characterData')troca(m.target);else for(const n of m.addedNodes)if(n.isConnected)troca(n)}}).observe(document.body,{childList:true,subtree:true,characterData:true});troca(document.body)}
 </script>
+<style>/* botões menores no menu */
+#skin{font-size:11px!important;padding:5px 9px!important;min-width:0!important;min-height:0!important;width:auto!important}</style>
 </body>
 </html>
